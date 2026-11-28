@@ -269,7 +269,11 @@ val sttInRelease = (stt ?: true) && callsInRelease
 // Offline message translation (ADR 2026-10.t2h6): introduced at 2.11.0, so ON in every build type (the ADR's 2026-11-08
 // amendment) and OFF in the slim APK, overridable with `-Ptranslate=true|false`. On, it packages the `translate-native`
 // AAR (gradle/libs.versions.toml). Nothing is downloaded until the reader first asks for a translation.
-val translate = (project.findProperty("translate") as? String)?.toBoolean() ?: (offWhenSlim ?: true)
+//
+// OFF by default: that AAR declares minSdk 29, so packaging it forces the app's own minSdk to 29 and the Android 9
+// build cannot ship. `-Ptranslate=true` still turns it on for a minSdk-29 build; the manifest's
+// `tools:overrideLibrary` lets it be forced onto API 28 for anyone who wants it there.
+val translate = (project.findProperty("translate") as? String)?.toBoolean() ?: false
 
 // Covering faces in a photo being sent (ADR 2026-10.whkk): introduced at 2.13.0, so ON in every build type (the ADR's
 // 2026-11-19 amendment) and OFF in the slim APK, overridable with `-PfaceRedaction=true|false`. On, it packages
