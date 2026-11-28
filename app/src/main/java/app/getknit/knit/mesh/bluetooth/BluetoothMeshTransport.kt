@@ -102,6 +102,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.security.SecureRandom
 import java.util.Collections
+import java.util.UUID
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeoutException
@@ -4062,6 +4063,9 @@ class BluetoothMeshTransport internal constructor(
         // A tag dial arms its channel unnamed: the reply's id is unproven (`LinkHandshake.dialTagPlain`). It forgets the GATT
         // payload it was dialed from when it fails before its channel opens, as a clear dial does (rule 1, ADR
         // 2026-11.89gg): a blinding iPhone that restarted listens on a new PSM.
+        val named = key.takeIf { !form.blinded }
+        scope.launch(Dispatchers.IO) {
+            val startedAt = elapsed()
             val socket =
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                     val uuid = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
